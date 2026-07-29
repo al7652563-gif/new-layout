@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Now Playing</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#000;
+    color:#fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    max-width:510px;
+    margin:0 auto;
+    padding-bottom:30px;
+  }
+  .header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 16px 6px;
+  }
+  .menu-icon { font-size:22px; }
+  .fav { display:flex; align-items:center; gap:6px; font-size:13px; color:#eee; }
+  .fav svg { fill:#e50914; }
+
+  .title-block { text-align:center; margin-top:4px; }
+  .title-block h1 { font-size:22px; letter-spacing:1px; }
+  .title-block h1 .now { color:#e50914; }
+  .subline {
+    color:#e50914;
+    font-size:12px;
+    letter-spacing:2px;
+    margin-top:8px;
+  }
+  .subline span { color:#999; }
+  .desc { color:#999; font-size:12px; margin-top:4px; }
+
+  .video-wrap {
+    margin:16px;
+    border:1px solid #e50914;
+    border-radius:8px;
+    overflow:hidden;
+    position:relative;
+    background:#111;
+  }
+  .video-wrap img {
+    width:100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display:block;
+    filter:brightness(0.85);
+  }
+  .hd-badge {
+    position:absolute;
+    top:10px;
+    right:10px;
+    border:1px solid #fff;
+    padding:2px 8px;
+    font-size:11px;
+    border-radius:4px;
+    background:rgba(0,0,0,0.5);
+  }
+  .video-controls {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 12px;
+    background:#0a0a0a;
+    font-size:12px;
+    color:#ccc;
+  }
+  .progress-bar {
+    flex:1;
+    height:4px;
+    background:#333;
+    margin:0 10px;
+    border-radius:2px;
+    position:relative;
+  }
+  .progress-fill {
+    width:40%;
+    height:100%;
+    background:#e50914;
+    border-radius:2px;
+    position:relative;
+  }
+  .progress-fill::after {
+    content:'';
+    position:absolute;
+    right:-5px;
+    top:-3px;
+    width:10px;
+    height:10px;
+    background:#e50914;
+    border-radius:50%;
+  }
+
+  .page-indicator {
+    text-align:center;
+    margin:20px 0 10px;
+    font-size:14px;
+    letter-spacing:1px;
+  }
+  .page-indicator span { color:#e50914; font-weight:bold; }
+
+  .steps {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:0;
+    margin-bottom:20px;
+  }
+  .step { text-align:center; width:100px; }
+  .circle {
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 6px;
+    font-size:14px;
+    font-weight:bold;
+  }
+  .circle.active { background:#e50914; }
+  .circle.inactive { border:1px solid #555; color:#999; }
+  .step-label { font-size:11px; color:#aaa; }
+  .connector { width:60px; height:1px; background:#444; }
+
+  .notice-box {
+    margin:16px;
+    background:#111;
+    border-radius:8px;
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .notice-box .icon { font-size:20px; }
+  .notice-box .text { font-size:13px; line-height:1.4; }
+  .notice-box .text .highlight { color:#e50914; }
+  .notice-box .arrow { margin-left:auto; color:#666; }
+
+  .cta {
+    margin:16px;
+    background:#e50914;
+    border:none;
+    border-radius:8px;
+    padding:16px;
+    width:calc(100% - 32px);
+    color:#fff;
+    font-size:16px;
+    font-weight:bold;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    cursor:pointer;
+    transition:opacity 0.3s;
+  }
+  .cta:disabled { opacity:0.6; cursor:not-allowed; }
+
+  .lock-note {
+    text-align:center;
+    font-size:12px;
+    color:#ccc;
+    margin-top:-6px;
+    margin-bottom:16px;
+  }
+  .lock-note span { color:#e50914; font-weight:bold; }
+
+  .ad-box {
+    margin:16px;
+    border:1px dashed #e50914;
+    border-radius:8px;
+    padding:30px 16px;
+    text-align:center;
+    position:relative;
+  }
+  .ad-label {
+    position:absolute;
+    top:10px;
+    left:10px;
+    background:#e50914;
+    font-size:10px;
+    padding:2px 6px;
+    border-radius:3px;
+  }
+  .ad-placeholder {
+    width:60px;
+    height:60px;
+    margin:10px auto;
+    opacity:0.4;
+  }
+  .ad-box p { color:#888; font-size:12px; margin-top:6px; }
+
+  .footer-icons {
+    display:flex;
+    justify-content:space-around;
+    margin:20px 16px;
+    font-size:11px;
+    color:#999;
+    text-align:center;
+  }
+  .footer-icons div { display:flex; flex-direction:column; align-items:center; gap:6px; }
+
+  .page-tag {
+    text-align:center;
+    margin-top:10px;
+  }
+  .page-tag span {
+    background:#e50914;
+    padding:4px 14px;
+    border-radius:4px;
+    font-size:12px;
+    font-weight:bold;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="menu-icon">&#9776;</div>
+    <div class="title-block">
+      <h1><span class="now">NOW</span> PLAYING</h1>
+    </div>
+    <div class="fav">&#9825; FAVORITE</div>
+  </div>
+
+  <div style="text-align:center;">
+    <div class="subline">&mdash; WATCH TO THE END&hellip; &mdash;</div>
+    <div class="desc">The movie title is revealed on the last page.</div>
+  </div>
+
+  <div class="video-wrap">
+    <img id="videoPoster" src="https://pub-5f52dd93f3804fbcb113f853eb38a385.r2.dev/YOUR-PAGE1-POSTER.jpeg" alt="video">
+    <div class="hd-badge">HD</div>
+    <div class="video-controls">
+      <span>00:12</span>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+      <span>00:30</span>
+    </div>
+  </div>
+
+  <div class="page-indicator">PAGE <span>1</span> OF 5</div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="circle active">1</div>
+      <div class="step-label">Now Playing</div>
+    </div>
+    <div class="connector"></div>
+    <div class="step">
+      <div class="circle inactive">2</div>
+      <div class="step-label">Next Scene</div>
+    </div>
+    <div class="connector"></div>
+    <div class="step">
+      <div class="circle inactive">3</div>
+      <div class="step-label">Continue</div>
+    </div>
+  </div>
+
+  <div class="notice-box">
+    <div class="icon">&#127909;</div>
+    <div class="text">
+      More of the story is loading&hellip;<br>
+      <span class="highlight">Keep watching to unlock the next scene.</span>
+    </div>
+    <div class="arrow">&#8250;</div>
+  </div>
+
+  <button class="cta" id="ctaBtn" disabled>&#9654; CONTINUE WATCHING &#8594;</button>
+  <div class="lock-note" id="lockNote">Loading next scene in <span id="countdown">3</span> seconds</div>
+
+  <div class="ad-box">
+    <div class="ad-label">AD</div>
+    <svg class="ad-placeholder" viewBox="0 0 24 24" fill="#666"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+    <p>Advertisement<br>300 x 250</p>
+  </div>
+
+  <div class="footer-icons">
+    <div>&#127909; HD QUALITY</div>
+    <div>&#128274; EXCLUSIVE CLIP</div>
+    <div>&#9889; NO MISS, WATCH TILL END</div>
+  </div>
+
+  <div class="page-tag"><span>PAGE 1</span></div>
+
+<script>
+  // Countdown before enabling CTA, then redirect to page 2
+  let seconds = 3;
+  const countdownEl = document.getElementById('countdown');
+  const ctaBtn = document.getElementById('ctaBtn');
+  const lockNote = document.getElementById('lockNote');
+
+  const timer = setInterval(() => {
+    seconds--;
+    if (seconds <= 0) {
+      clearInterval(timer);
+      ctaBtn.disabled = false;
+      lockNote.style.display = 'none';
+    } else {
+      countdownEl.textContent = seconds;
+    }
+  }, 1000);
+
+  ctaBtn.addEventListener('click', () => {
+    window.location.href = '/page2';
+  });
+</script>
+
+</body>
+</html>
